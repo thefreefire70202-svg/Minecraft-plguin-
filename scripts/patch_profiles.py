@@ -49,8 +49,20 @@ def replace_method(path, method_name, replacement_body):
 for file in ROOT.rglob("*.java"):
     source = file.read_text(encoding="utf-8")
     source = source.replace("Material.PLAYER_HEAD", "Material.NAME_TAG")
+    source = source.replace("SkullMeta", "ItemMeta")
     # These player-list classes must use ordinary item metadata, never SkullMeta.
     source = source.replace("import org.bukkit.inventory.meta.SkullMeta;\n", "")
+    # CFR may emit SkullMeta declarations as well as imports; ItemMeta is the profile-free API.
+    lines = source.splitlines()
+    seen_imports = set()
+    deduped = []
+    for line in lines:
+        if line.startswith("import ") and line in seen_imports:
+            continue
+        if line.startswith("import "):
+            seen_imports.add(line)
+        deduped.append(line)
+    source = "\\n".join(deduped) + "\\n"
     file.write_text(source, encoding="utf-8")
 
 replace_method(
