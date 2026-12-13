@@ -182,7 +182,12 @@ ban_click.write_text(ban_source, encoding="utf-8")
 # Correct Vineflower's local-variable type reconstruction in the world rename path.
 rename_file = ROOT / "me/otrek2002/guiadmintools/Utlis/WorldManager/WorldRenameManager.java"
 rename_source = rename_file.read_text(encoding="utf-8")
-rename_source = re.sub(r"\bIterator(\s+renamed\b)", r"World\1", rename_source)
+rename_source = rename_source.replace(
+    "World renamed = new ArrayList<>(world.getPlayers()).iterator();",
+    "Iterator<Player> playerIterator = new ArrayList<>(world.getPlayers()).iterator();\n                  World renamed;"
+)
+rename_source = rename_source.replace("renamed.hasNext()", "playerIterator.hasNext()")
+rename_source = rename_source.replace("renamed.next()", "playerIterator.next()")
 rename_file.write_text(rename_source, encoding="utf-8")
 
 # Keep the Spigot compatibility implementation on standard Bukkit GameRule names.
@@ -198,9 +203,11 @@ spigot_rule_file.write_text(spigot_rule_source, encoding="utf-8")
 # rollback and asynchronous cleanup.
 custom_world_file = ROOT / "me/otrek2002/guiadmintools/Utlis/WorldManager/CustomWorldUtils.java"
 custom_world_source = custom_world_file.read_text(encoding="utf-8")
-custom_world_source = custom_world_source.replace(
-    "                     try {\n                        Path container = worldContainerPath();",
-    "                     Path trashTarget;\n                     try {\n                        Path container = worldContainerPath();"
+custom_world_source = re.sub(
+    r"(?m)^([ \t]*)try \{\n([ \t]*)Path container = worldContainerPath\(\);",
+    r"\1Path trashTarget;\n\1try {\n\2Path container = worldContainerPath();",
+    custom_world_source,
+    count=1
 )
 custom_world_file.write_text(custom_world_source, encoding="utf-8")
 
