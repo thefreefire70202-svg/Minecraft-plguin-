@@ -7,7 +7,7 @@ def replace_method(path, method_name, replacement_body):
     file = ROOT / path
     text = file.read_text(encoding="utf-8")
     # Find the method declaration, then replace its complete brace-delimited body.
-    pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|protected|private|static|final|synchronized|native|abstract)\s+)*[^;{}\n]*\\b" + re.escape(method_name) + r"\s*\([^;{}]*\)\s*(?:throws [^{]+)?\{")
+    pattern = re.compile(r"\b" + re.escape(method_name) + r"\s*\([^)]*\)\s*(?:throws [^{]+)?\{")
     match = pattern.search(text)
     if not match:
         raise SystemExit(f"Could not find method {method_name} in {file}")
