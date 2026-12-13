@@ -183,7 +183,7 @@ ban_click.write_text(ban_source, encoding="utf-8")
 rename_file = ROOT / "me/otrek2002/guiadmintools/Utlis/WorldManager/WorldRenameManager.java"
 rename_source = rename_file.read_text(encoding="utf-8")
 rename_source = rename_source.replace(
-    "World renamed = new ArrayList<>(world.getPlayers()).iterator();",
+    "Iterator renamed = new ArrayList<>(world.getPlayers()).iterator();",
     "Iterator<Player> playerIterator = new ArrayList<>(world.getPlayers()).iterator();\n                  World renamed;"
 )
 rename_source = rename_source.replace("renamed.hasNext()", "playerIterator.hasNext()")
