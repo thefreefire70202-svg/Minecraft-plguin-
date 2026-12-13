@@ -160,17 +160,14 @@ replace_method(
 # its own name within its case segment.
 setting_click = ROOT / "me/otrek2002/guiadmintools/Listeners/List/PlayerManager/PlayerSettingClick.java"
 setting_source = setting_click.read_text(encoding="utf-8")
-labels = list(re.finditer(r"(?m)^\s*(?:case\s+\d+\s*:|default\s*:)", setting_source))
-for index, label in enumerate(labels):
-    end = labels[index + 1].start() if index + 1 < len(labels) else len(setting_source)
-    segment = setting_source[label.end():end]
+parts = re.split(r"(?m)(^\s*(?:case\s+\d+\s*:|default\s*:)[^\n]*\n)", setting_source)
+for index in range(2, len(parts), 2):
+    segment = parts[index]
     if re.search(r"\bPlayer\s+onlineTargetx\b", segment):
         unique_name = f"onlineTargetCase{index}"
         segment = re.sub(r"\bonlineTargetx\b|\bonlineTarget\b", unique_name, segment)
-        setting_source = setting_source[:label.end()] + segment + setting_source[end:]
-        # Recompute offsets after this replacement.
-        labels = list(re.finditer(r"(?m)^\s*(?:case\s+\d+\s*:|default\s*:)", setting_source))
-setting_click.write_text(setting_source, encoding="utf-8")
+        parts[index] = segment
+setting_click.write_text("".join(parts), encoding="utf-8")
 
 # A reassigned message string cannot be captured directly by a lambda.
 ban_click = ROOT / "me/otrek2002/guiadmintools/Listeners/List/PlayerManager/PlayerBanManagerClick.java"
