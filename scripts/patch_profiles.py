@@ -120,6 +120,38 @@ replace_method(
     """
 )
 
+
+replace_method(
+    "me/otrek2002/guiadmintools/Utlis/PlayerData/PlayerDataStorage.java",
+    "loadAll",
+    """
+      if (!this.database) {
+         return List.of();
+      }
+      String sql = "SELECT uuid, nick, mute, block_movement FROM " + this.tableName + " ORDER BY updated_at, nick";
+      List<StoredPlayer> players = new ArrayList<>();
+      try (Connection connection = this.openConnection();
+           PreparedStatement statement = connection.prepareStatement(sql);
+           ResultSet result = statement.executeQuery()) {
+         while (result.next()) {
+            String uuidText = result.getString("uuid");
+            String nick = result.getString("nick");
+            try {
+               UUID uuid = UUID.fromString(uuidText);
+               if (nick != null && !nick.isBlank()) {
+                  players.add(new StoredPlayer(nick, uuid,
+                        result.getBoolean("mute"), result.getBoolean("block_movement")));
+               }
+            } catch (RuntimeException exception) {
+               this.plugin.getLogger().warning(
+                     "Skipping PlayerData database row with invalid UUID: " + uuidText);
+            }
+         }
+      }
+      return players;
+    """
+)
+
 # Fail the build if a player skull/profile API remains in source.
 for file in ROOT.rglob("*.java"):
     source = file.read_text(encoding="utf-8")
