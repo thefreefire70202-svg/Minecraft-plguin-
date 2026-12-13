@@ -62,7 +62,7 @@ for file in ROOT.rglob("*.java"):
         if line.startswith("import "):
             seen_imports.add(line)
         deduped.append(line)
-    source = "\\n".join(deduped) + "\\n"
+    source = "\n".join(deduped) + "\n"
     file.write_text(source, encoding="utf-8")
 
 replace_method(
