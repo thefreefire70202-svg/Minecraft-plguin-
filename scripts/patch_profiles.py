@@ -22,7 +22,7 @@ def replace_method(path, method_name, replacement_body):
         if escaped:
             escaped = False
             continue
-        if (in_string or in_char) and ch == "\\\\":
+        if (in_string or in_char) and ch == chr(92):
             escaped = True
             continue
         if not in_char and ch == '"' :
