@@ -154,6 +154,33 @@ replace_method(
     """
 )
 
+
+# Vineflower may reuse one local name across colon-style switch cases and
+# inconsistently rename captured references. Give each online-target local
+# its own name within its case segment.
+setting_click = ROOT / "me/otrek2002/guiadmintools/Listeners/List/PlayerManager/PlayerSettingClick.java"
+setting_source = setting_click.read_text(encoding="utf-8")
+labels = list(re.finditer(r"(?m)^\s*(?:case\s+\d+\s*:|default\s*:)", setting_source))
+for index, label in enumerate(labels):
+    end = labels[index + 1].start() if index + 1 < len(labels) else len(setting_source)
+    segment = setting_source[label.end():end]
+    if re.search(r"\bPlayer\s+onlineTargetx\b", segment):
+        unique_name = f"onlineTargetCase{index}"
+        segment = re.sub(r"\bonlineTargetx\b|\bonlineTarget\b", unique_name, segment)
+        setting_source = setting_source[:label.end()] + segment + setting_source[end:]
+        # Recompute offsets after this replacement.
+        labels = list(re.finditer(r"(?m)^\s*(?:case\s+\d+\s*:|default\s*:)", setting_source))
+setting_click.write_text(setting_source, encoding="utf-8")
+
+# A reassigned message string cannot be captured directly by a lambda.
+ban_click = ROOT / "me/otrek2002/guiadmintools/Listeners/List/PlayerManager/PlayerBanManagerClick.java"
+ban_source = ban_click.read_text(encoding="utf-8")
+ban_source = ban_source.replace(
+    'Main.getInst().getScheduler().runOn(target, () -> target.kickPlayer(message));',
+    'String finalKickMessage = message;\n            Main.getInst().getScheduler().runOn(target, () -> target.kickPlayer(finalKickMessage));'
+)
+ban_click.write_text(ban_source, encoding="utf-8")
+
 # Fail the build if a player skull/profile API remains in source.
 for file in ROOT.rglob("*.java"):
     source = file.read_text(encoding="utf-8")
