@@ -37,7 +37,7 @@ jobs:
       - name: Diagnose decompiler output
         if: always()
         run: |
-          if [ -f src/main/java/me/otrek2002/guiadmintools/Utlis/PlayerData/PlayerDataStorage.java ]; then nl -ba src/main/java/me/otrek2002/guiadmintools/Utlis/PlayerData/PlayerDataStorage.java | sed -n '300,345p'; fi
+          for f in src/main/java/me/otrek2002/guiadmintools/Items/GameRulesItems.java src/main/java/me/otrek2002/guiadmintools/Items/SpawnMobItems.java src/main/java/me/otrek2002/guiadmintools/Items/CommandRegistrationItems.java; do echo "### $f"; nl -ba "$f" | sed -n '30,130p'; done
 
       - name: Compile plugin
         run: mvn --batch-mode --no-transfer-progress -DskipTests clean package
