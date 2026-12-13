@@ -50,7 +50,7 @@ for file in ROOT.rglob("*.java"):
     source = file.read_text(encoding="utf-8")
     source = source.replace("Material.PLAYER_HEAD", "Material.NAME_TAG")
     # Restore diamond inference lost by CFR for raw ArrayList constructor calls.
-    source = re.sub(r"\\bnew ArrayList\\s*\\(", "new ArrayList<>(", source)
+    source = re.sub(r"\bnew ArrayList\s*\(", "new ArrayList<>(", source)
     source = source.replace("SkullMeta", "ItemMeta")
     # These player-list classes must use ordinary item metadata, never SkullMeta.
     source = source.replace("import org.bukkit.inventory.meta.SkullMeta;\n", "")
