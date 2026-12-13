@@ -1,0 +1,119 @@
+from pathlib import Path
+import re
+
+ROOT = Path("src/main/java")
+
+def replace_method(path, method_name, replacement_body):
+    file = ROOT / path
+    text = file.read_text(encoding="utf-8")
+    # Find the method declaration, then replace its complete brace-delimited body.
+    pattern = re.compile(r"(?m)^[ \t]*(?:(?:public|protected|private|static|final|synchronized|native|abstract)\s+)*[^;{}\n]*\\b" + re.escape(method_name) + r"\s*\([^;{}]*\)\s*(?:throws [^{]+)?\{")
+    match = pattern.search(text)
+    if not match:
+        raise SystemExit(f"Could not find method {method_name} in {file}")
+    open_brace = text.find("{", match.start(), match.end())
+    depth = 0
+    close_brace = None
+    in_string = False
+    in_char = False
+    escaped = False
+    for i in range(open_brace, len(text)):
+        ch = text[i]
+        if escaped:
+            escaped = False
+            continue
+        if (in_string or in_char) and ch == "\\\\":
+            escaped = True
+            continue
+        if not in_char and ch == '"' :
+            in_string = not in_string
+            continue
+        if not in_string and ch == "'":
+            in_char = not in_char
+            continue
+        if in_string or in_char:
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                close_brace = i
+                break
+    if close_brace is None:
+        raise SystemExit(f"Unbalanced method body for {method_name} in {file}")
+    text = text[:open_brace + 1] + "\n" + replacement_body.strip("\n") + "\n   " + text[close_brace:]
+    file.write_text(text, encoding="utf-8")
+
+# Replace every player-head material icon in the decompiled project.
+for file in ROOT.rglob("*.java"):
+    source = file.read_text(encoding="utf-8")
+    source = source.replace("Material.PLAYER_HEAD", "Material.NAME_TAG")
+    # These player-list classes must use ordinary item metadata, never SkullMeta.
+    source = source.replace("import org.bukkit.inventory.meta.SkullMeta;\n", "")
+    file.write_text(source, encoding="utf-8")
+
+replace_method(
+    "me/otrek2002/guiadmintools/Utlis/PlayerData/PlayerDataUtils.java",
+    "getCachedSkull",
+    """
+      if (uuid == null) {
+         return new ItemStack(Material.NAME_TAG);
+      }
+      ItemStack cached = SKULL_CACHE.computeIfAbsent(
+            uuid, key -> new ItemStack(Material.NAME_TAG));
+      return cached.clone();
+    """
+)
+
+replace_method(
+    "me/otrek2002/guiadmintools/Items/PlayerData/PlayerSettingsItems.java",
+    "skullPlayer",
+    """
+      ItemStack stack = s.getSkull();
+      ItemMeta meta = stack.getItemMeta();
+      if (meta != null) {
+         String displayName = ChatColor.BOLD.toString()
+               + ChatColor.GRAY + "--> " + s.getNick() + " <--";
+         meta.setDisplayName(displayName);
+         List<String> lore = new ArrayList<>();
+         int ping = PlayerSettingsGUI.getPing(s.getNick());
+         if (ping != -1) {
+            lore.add(ChatColor.GRAY + "PING: " + ChatColor.GREEN + ping);
+         } else {
+            lore.add(ChatColor.RED + "OFFLINE");
+         }
+         meta.setLore(lore);
+         ToolUtils.removeFlags(meta);
+         stack.setItemMeta(meta);
+      }
+      return stack;
+    """
+)
+
+replace_method(
+    "me/otrek2002/guiadmintools/GUIHolders/PlayerManager/PlayerListGUI.java",
+    "getSkullPlayer",
+    """
+      ItemStack stack = playerData.getSkull();
+      ItemMeta meta = stack.getItemMeta();
+      if (meta != null) {
+         String displayName = ChatColor.GREEN.toString()
+               + ChatColor.BOLD + playerData.getNick();
+         meta.setDisplayName(displayName);
+         ToolUtils.removeFlags(meta);
+         stack.setItemMeta(meta);
+      }
+      return stack;
+    """
+)
+
+# Fail the build if a player skull/profile API remains in source.
+for file in ROOT.rglob("*.java"):
+    source = file.read_text(encoding="utf-8")
+    forbidden = ("SkullMeta", "setOwningPlayer(", "setOwnerProfile(",
+                 "setPlayerProfile(", "PlayerProfile.update(", "PlayerProfile.complete(")
+    found = [token for token in forbidden if token in source]
+    if found:
+        raise SystemExit(f"Forbidden player profile API remains in {file}: {found}")
+print("Profile-free player icon patch applied.")
