@@ -182,7 +182,7 @@ ban_click.write_text(ban_source, encoding="utf-8")
 # Correct Vineflower's local-variable type reconstruction in the world rename path.
 rename_file = ROOT / "me/otrek2002/guiadmintools/Utlis/WorldManager/WorldRenameManager.java"
 rename_source = rename_file.read_text(encoding="utf-8")
-rename_source = re.sub(r"\\bIterator(\\s+renamed\\b)", r"World\\1", rename_source)
+rename_source = re.sub(r"\bIterator(\s+renamed\b)", r"World\1", rename_source)
 rename_file.write_text(rename_source, encoding="utf-8")
 
 # Keep the Spigot compatibility implementation on standard Bukkit GameRule names.
