@@ -163,7 +163,7 @@ setting_source = setting_click.read_text(encoding="utf-8")
 parts = re.split(r"(?m)(^\s*(?:case\s+\d+\s*:|default\s*:)[^\n]*\n)", setting_source)
 for index in range(2, len(parts), 2):
     segment = parts[index]
-    if re.search(r"\bPlayer\s+onlineTargetx\b", segment):
+    if re.search(r"\bPlayer\s+onlineTargetx?\b", segment):
         unique_name = f"onlineTargetCase{index}"
         segment = re.sub(r"\bonlineTargetx\b|\bonlineTarget\b", unique_name, segment)
         parts[index] = segment
@@ -178,7 +178,22 @@ ban_source = ban_source.replace(
 )
 ban_click.write_text(ban_source, encoding="utf-8")
 
+
+# Correct Vineflower's local-variable type reconstruction in the world rename path.
+rename_file = ROOT / "me/otrek2002/guiadmintools/Utlis/WorldManager/WorldRenameManager.java"
+rename_source = rename_file.read_text(encoding="utf-8").replace("Iterator renamed;", "World renamed;")
+rename_file.write_text(rename_source, encoding="utf-8")
+
+# Keep the Spigot compatibility implementation on standard Bukkit GameRule names.
+spigot_rule_file = ROOT / "me/otrek2002/guiadmintools/Utlis/platform/spigot/ModernSpigotGameRuleAccess.java"
+spigot_rule_source = spigot_rule_file.read_text(encoding="utf-8")
+spigot_rule_source = spigot_rule_source.replace("GameRule.ADVANCE_TIME", "GameRule.DO_DAYLIGHT_CYCLE")
+spigot_rule_source = spigot_rule_source.replace("GameRule.ADVANCE_WEATHER", "GameRule.DO_WEATHER_CYCLE")
+spigot_rule_source = spigot_rule_source.replace("getKeyOrThrow().getKey()", "getName()")
+spigot_rule_file.write_text(spigot_rule_source, encoding="utf-8")
+
 # Fail the build if a player skull/profile API remains in source.
+
 for file in ROOT.rglob("*.java"):
     source = file.read_text(encoding="utf-8")
     forbidden = ("SkullMeta", "setOwningPlayer(", "setOwnerProfile(",
