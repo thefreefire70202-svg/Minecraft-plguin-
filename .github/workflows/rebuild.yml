@@ -25,8 +25,8 @@ jobs:
       - name: Decompile uploaded plugin JAR
         run: |
           test -f GUIAdminToolsFree_3.7.0.jar
-          curl -fsSL https://repo1.maven.org/maven2/org/benf/cfr/0.152/cfr-0.152.jar -o cfr.jar
-          java -jar cfr.jar GUIAdminToolsFree_3.7.0.jar --outputdir decompiled --silent true
+          curl -fsSL https://repo.maven.apache.org/maven2/org/vineflower/vineflower/1.11.1/vineflower-1.11.1.jar -o vineflower.jar
+          java -jar vineflower.jar --folder GUIAdminToolsFree_3.7.0.jar decompiled
           mkdir -p src/main/java src/main/resources
           cp -R decompiled/me src/main/java/
           unzip -o GUIAdminToolsFree_3.7.0.jar 'plugin.yml' 'Config.yml' 'Messages.yml' 'Worlds.yml' 'myEQ.yml' -d src/main/resources
