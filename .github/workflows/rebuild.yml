@@ -34,6 +34,11 @@ jobs:
       - name: Apply profile-free player icon patch
         run: python3 scripts/patch_profiles.py
 
+      - name: Diagnose decompiler output
+        if: always()
+        run: |
+          if [ -f src/main/java/me/otrek2002/guiadmintools/Utlis/PlayerData/PlayerDataStorage.java ]; then nl -ba src/main/java/me/otrek2002/guiadmintools/Utlis/PlayerData/PlayerDataStorage.java | sed -n '300,345p'; fi
+
       - name: Compile plugin
         run: mvn --batch-mode --no-transfer-progress -DskipTests clean package
 
