@@ -88,8 +88,10 @@ if __name__ == "__main__":
     OUTPUT.mkdir(parents=True, exist_ok=True)
     jars = sorted(INPUT.glob("*.jar"))
     if not jars:
-        print("No .jar files found in hmod-input/.")
-        sys.exit(2)
+        note = "No .jar files found in hmod-input/. Upload a supported Fabric/Forge/NeoForge mod JAR and push the commit to run conversion."
+        (OUTPUT / "NO_JARS.txt").write_text(note, encoding="utf-8")
+        print(note)
+        sys.exit(0)
     failed = 0
     for jar in jars:
         try:
