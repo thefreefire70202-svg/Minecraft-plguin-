@@ -1,0 +1,45 @@
+name: Java JAR to Horizon HMOD (assets/data only)
+
+on:
+  push:
+    paths:
+      - "hmod-input/**"
+      - ".github/workflows/jar-to-hmod.yml"
+      - "scripts/jar_to_hmod.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jar-to-hmod-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build Horizon's JAR porter
+        run: |
+          git clone --depth 1 https://github.com/horizon-rust/horizon.git horizon-src
+          cargo build --release -p horizon-port-pack
+      - name: Install Horizon mod packager
+        run: cargo install --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+      - name: Convert uploaded JAR files
+        run: python3 scripts/jar_to_hmod.py
+      - name: Upload HMOD files and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmod-conversion-results
+          path: |
+            hmod-output/*.hmod
+            hmod-output/*-report.json
+            hmod-output/*-FAILED.txt
+          if-no-files-found: warn
+          retention-days: 30
