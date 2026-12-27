@@ -27,8 +27,8 @@ jobs:
       - name: Build Horizon JAR porter CLI
         run: |
           git clone --depth 1 https://github.com/horizon-rust/horizon.git horizon-src
+          cd horizon-src
           cargo build --release -p horizon-port-pack-cli
-        working-directory: horizon-src
 
       - name: Install Horizon mod packager
         run: cargo install --locked --path horizon-src/crates/cargo-horizon-mod
