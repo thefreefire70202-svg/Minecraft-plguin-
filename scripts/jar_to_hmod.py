@@ -39,12 +39,31 @@ def safe_id(value):
         raise RuntimeError(f"Invalid mod id: {value!r}")
     return value
 
+
+def horizon_version(value):
+    """Normalize common mod versions to the three-component SemVer Horizon expects."""
+    value = str(value or "0.1.0").strip()
+    four_part = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.([0-9]+)", value)
+    if four_part:
+        major, minor, patch, build = four_part.groups()
+        return f"{major}.{minor}.{patch}+build.{build}"
+    semver = re.fullmatch(
+        r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z.-]+))?(?:\\+([0-9A-Za-z.-]+))?",
+        value,
+    )
+    if semver:
+        return value
+    raise RuntimeError(
+        f"Source mod version {value!r} is not valid SemVer and cannot be safely written to horizon-mod.toml."
+    )
+
 def main(jar: Path):
     jar = jar.resolve()
     if not jar.is_file() or jar.suffix.lower() != ".jar":
         raise RuntimeError(f"Not a JAR: {jar}")
     modid, version, name = metadata(jar)
     modid = safe_id(modid)
+    manifest_version = horizon_version(version)
     slug = re.sub(r"[^a-zA-Z0-9_.-]+", "-", jar.stem).strip(".-") or modid
     work, project = WORK / slug, OUTPUT / slug
     shutil.rmtree(work, ignore_errors=True)
@@ -65,7 +84,7 @@ def main(jar: Path):
     manifest = (
         f'id = "{modid}"\n'
         f'name = {json.dumps(str(name or modid))}\n'
-        f'version = {json.dumps(str(version or "0.1.0"))}\n'
+        f'version = {json.dumps(manifest_version)}\n'
         'description = "Asset/data carry from a Java mod; Java code is not included."\n'
         'api = "0.2"\nside = "both"\ncapabilities = ["registries"]\n'
     )
@@ -77,7 +96,7 @@ def main(jar: Path):
     run(["cargo", "horizon-mod", "check", built], cwd=project)
     final = OUTPUT / f"{modid}.hmod"
     shutil.copy2(built, final)
-    report = {"jar": jar.name, "mod_id": modid, "name": name, "version": version,
+    report = {"jar": jar.name, "mod_id": modid, "name": name, "version": version, "horizon_version": manifest_version,
               "status": "CONTENT_ASSETS_BUILT_NOT_JAVA_BEHAVIOR",
               "note": "Only Horizon-supported assets/data were carried. Java gameplay logic was not converted.",
               "hmod": final.name}
