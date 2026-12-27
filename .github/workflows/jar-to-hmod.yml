@@ -5,6 +5,12 @@ on:
     paths:
       - "hmod-input/**"
   workflow_dispatch:
+    inputs:
+      allow_assets_only:
+        description: "Publish a visuals/data-only HMOD when Java behavior cannot run"
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -34,7 +40,12 @@ jobs:
         run: cargo install --locked --path horizon-src/crates/cargo-horizon-mod
 
       - name: Convert uploaded JAR files
-        run: python3 scripts/jar_to_hmod.py
+        run: |
+          if [[ "${{ inputs.allow_assets_only }}" == "true" ]]; then
+            python3 scripts/jar_to_hmod.py --assets-only
+          else
+            python3 scripts/jar_to_hmod.py
+          fi
 
       - name: Upload HMOD files and reports
         if: always()
