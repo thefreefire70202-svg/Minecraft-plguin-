@@ -26,7 +26,7 @@ def metadata(jar: Path):
                 mods = doc.get("mods", [])
                 if mods:
                     m = mods[0]
-                    ver = str(m.get("version", "0.1.0")).replace("\${file.jarVersion}", "0.1.0")
+                    ver = str(m.get("version", "0.1.0")).replace("$" + "{file.jarVersion}", "0.1.0")
                     return m.get("modId") or m.get("mod_id"), ver, m.get("displayName") or m.get("modId") or jar.stem
         if "plugin.yml" in names or "paper-plugin.yml" in names:
             raise RuntimeError("Bukkit/Paper plugin JAR detected. Horizon's Java mod porter does not convert Paper plugins.")
