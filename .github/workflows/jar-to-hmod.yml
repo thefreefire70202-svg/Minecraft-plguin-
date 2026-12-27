@@ -20,16 +20,22 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-      - name: Build Horizon's JAR porter
+
+      - name: Build Horizon JAR porter CLI
         run: |
           git clone --depth 1 https://github.com/horizon-rust/horizon.git horizon-src
-          cargo build --release -p horizon-port-pack
+          cargo build --release -p horizon-port-pack-cli
+        working-directory: horizon-src
+
       - name: Install Horizon mod packager
-        run: cargo install --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+        run: cargo install --locked --path horizon-src/crates/cargo-horizon-mod
+
       - name: Convert uploaded JAR files
         run: python3 scripts/jar_to_hmod.py
+
       - name: Upload HMOD files and reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -39,5 +45,6 @@ jobs:
             hmod-output/*.hmod
             hmod-output/*-report.json
             hmod-output/*-FAILED.txt
+            hmod-output/NO_JARS.txt
           if-no-files-found: warn
           retention-days: 30
