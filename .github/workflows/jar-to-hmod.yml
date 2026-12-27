@@ -4,8 +4,6 @@ on:
   push:
     paths:
       - "hmod-input/**"
-      - ".github/workflows/jar-to-hmod.yml"
-      - "scripts/jar_to_hmod.py"
   workflow_dispatch:
 
 permissions:
