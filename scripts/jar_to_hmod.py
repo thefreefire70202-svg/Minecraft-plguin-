@@ -43,12 +43,12 @@ def safe_id(value):
 def horizon_version(value):
     """Normalize common mod versions to the three-component SemVer Horizon expects."""
     value = str(value or "0.1.0").strip()
-    four_part = re.fullmatch(r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.([0-9]+)", value)
+    four_part = re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.([0-9]+)", value)
     if four_part:
         major, minor, patch, build = four_part.groups()
         return f"{major}.{minor}.{patch}+build.{build}"
     semver = re.fullmatch(
-        r"(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z.-]+))?(?:\\+([0-9A-Za-z.-]+))?",
+        r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?",
         value,
     )
     if semver:
