@@ -13,3 +13,5 @@ When it finishes, open the workflow run and download the **hmod-conversion-resul
 - Java bytecode is never translated or executed. Events, commands, GUIs and custom gameplay behavior need a Rust port.
 - Bukkit/Paper plugin JARs are rejected. This repository's current Maven project is a Paper plugin, so its own plugin JAR cannot become a working Horizon mod through this pipeline.
 - A successful content build does not mean all original Java features work. Read the JSON report in the artifact.
+
+A workflow run with an empty folder validates that the Horizon tools install and the pipeline starts; it does not test conversion of a real mod. Add a supported mod JAR to this folder for a conversion test.
