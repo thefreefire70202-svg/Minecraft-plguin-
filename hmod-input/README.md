@@ -17,3 +17,5 @@ When it finishes, open the workflow run and download the **hmod-conversion-resul
 A workflow run with an empty folder validates that the Horizon tools install and the pipeline starts; it does not test conversion of a real mod. Add a supported mod JAR to this folder for a conversion test.
 
 Version handling: four-component mod versions such as `26.4.0.1` are normalized to `26.4.0+build.1` for Horizon's SemVer manifest; the original version is retained in the report.
+
+The version parser normalizes four-part numeric versions into SemVer build metadata before creating the HMOD manifest.
