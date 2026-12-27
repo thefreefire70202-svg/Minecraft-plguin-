@@ -1,0 +1,15 @@
+# HMOD input folder
+
+Upload Java mod `.jar` files directly into this folder and commit/push them.
+
+The **Java JAR to Horizon HMOD** GitHub Action runs automatically when files here change. You can also run it manually from **Actions → Java JAR to Horizon HMOD (assets/data only) → Run workflow**.
+
+When it finishes, open the workflow run and download the **hmod-conversion-results** artifact.
+
+## Limits
+
+- Uses Horizon's `horizon-port-pack check` and `cargo horizon-mod build/check`.
+- Only supported assets/data are packaged into a content `.hmod`.
+- Java bytecode is never translated or executed. Events, commands, GUIs and custom gameplay behavior need a Rust port.
+- Bukkit/Paper plugin JARs are rejected. This repository's current Maven project is a Paper plugin, so its own plugin JAR cannot become a working Horizon mod through this pipeline.
+- A successful content build does not mean all original Java features work. Read the JSON report in the artifact.
